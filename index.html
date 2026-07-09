@@ -338,12 +338,37 @@ function matches(inputVal, accepted) {
 }
 
 // ============================================================
-// 数据加载
+// 数据加载（多源 + 代理回退）
 // ============================================================
+var DATA_URLS = [
+  'data/questions.json',                          // 本地/同站
+  'https://raw.githubusercontent.com/liuchenyu26131/changhong-class10-grade6/main/data/questions.json'  // GitHub raw
+];
+
+function fetchJSON(url) {
+  return fetch(url, { cache: 'no-cache' }).then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+
 function loadData() {
   var loadingEl = document.getElementById('loading');
-  fetch('data/questions.json', { cache: 'no-cache' })
-    .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+
+  // 尝试从多个源依次加载
+  function tryFetch(index) {
+    if (index >= DATA_URLS.length) {
+      throw new Error('所有数据源均不可用');
+    }
+    var url = DATA_URLS[index];
+    console.log('尝试加载数据：' + url);
+    return fetchJSON(url).catch(function(err) {
+      console.log('数据源 ' + index + ' 失败：' + err.message + '，尝试下一个...');
+      return tryFetch(index + 1);
+    });
+  }
+
+  tryFetch(0)
     .then(function(data) {
       LEVELS = data.levels;
       KNOWLEDGE_MAP = data.knowledgeMap;
@@ -360,7 +385,7 @@ function loadData() {
       document.getElementById('startBtn').textContent = hasProgress ? '🚀 继续闯关' : '🚀 开始冒险';
     })
     .catch(function(err) {
-      loadingEl.innerHTML = '<div style="text-align:center;padding:60px 20px;"><span style="font-size:64px;">⚠️</span><h2 style="margin:20px 0;">数据加载失败</h2><p style="color:#888;">无法加载 data/questions.json</p><p style="color:#888;font-size:14px;">' + err.message + '</p><button class="btn btn-primary mt-20" onclick="location.reload()">🔄 重试</button></div>';
+      loadingEl.innerHTML = '<div style="text-align:center;padding:60px 20px;"><span style="font-size:64px;">⚠️</span><h2 style="margin:20px 0;">数据加载失败</h2><p style="color:#888;">无法加载题目数据，请检查网络连接。</p><p style="color:#888;font-size:14px;">' + err.message + '</p><button class="btn btn-primary mt-20" onclick="location.reload()">🔄 重试</button></div>';
     });
 }
 document.addEventListener('DOMContentLoaded', loadData);
