@@ -677,6 +677,22 @@ function openReader(key) {
   document.getElementById('readerContent').innerHTML = '<p style="color:#888;">正在加载内容...</p>';
   document.getElementById('readerOverlay').classList.remove('hidden');
 
+  var loaded = false;
+
+  // 按需加载 KaTeX
+  function ensureKatex(callback) {
+    if (typeof katex !== 'undefined') { callback(); return; }
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css';
+    document.head.appendChild(link);
+    var script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/katex/dist/katex.min.js';
+    script.onload = callback;
+    script.onerror = callback;
+    document.head.appendChild(script);
+  }
+
   function fetchMD(url) {
     return fetch(url, { cache: 'no-cache' }).then(function(r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -691,15 +707,43 @@ function openReader(key) {
     }
     fetchMD(file.urls[index])
       .then(function(text) {
-        // 使用 marked.js 渲染 Markdown
         var html = '';
         if (typeof marked !== 'undefined') {
+          // 1. 在 marked 渲染前，将数学公式替换为占位符
+          var formulas = [];
+          // 先处理块级公式 $$...$$（优先匹配）
+          text = text.replace(/\$\$([\s\S]*?)\$\$/g, function(m, formula) {
+            var idx = formulas.length;
+            formulas.push({ type: 'block', formula: formula.trim() });
+            return '%%MATHPLACEHOLDER' + idx + '%%';
+          });
+          // 再处理行内公式 $...$
+          text = text.replace(/\$(.+?)\$/g, function(m, formula) {
+            var idx = formulas.length;
+            formulas.push({ type: 'inline', formula: formula });
+            return '%%MATHPLACEHOLDER' + idx + '%%';
+          });
+          // 2. marked 渲染
           html = marked.parse(text);
+          // 3. 还原占位符，用 KaTeX 渲染
+          ensureKatex(function() {
+            if (typeof katex !== 'undefined') {
+              html = html.replace(/%%MATHPLACEHOLDER(\d+)%%/g, function(m, idx) {
+                var f = formulas[parseInt(idx)];
+                if (!f) return m;
+                try {
+                  return katex.renderToString(f.formula, { displayMode: f.type === 'block', throwOnError: false });
+                } catch(e) {
+                  return '<span style="background:#FFF3E0;padding:1px 6px;border-radius:4px;font-weight:600;font-size:16px;">' + f.formula + '</span>';
+                }
+              });
+            }
+            document.getElementById('readerContent').innerHTML = html;
+          });
         } else {
-          // marked 还没加载好，简单处理
-          html = '<pre style="white-space:pre-wrap;font-size:14px;line-height:1.8;">' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>';
+          html = '<pre style="white-space:pre-wrap;">' + text.replace(/</g, '&lt;') + '</pre>';
+          document.getElementById('readerContent').innerHTML = html;
         }
-        document.getElementById('readerContent').innerHTML = html;
       })
       .catch(function(err) {
         console.log('阅读器源 ' + index + ' 失败：' + err.message);
