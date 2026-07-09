@@ -247,11 +247,24 @@
 
     <!-- 资料链接 -->
     <div class="card" style="background:#F3E5F5;">
-      <p style="font-size:16px; margin-bottom:12px;">📚 学习资料（点击可打开）：</p>
+      <p style="font-size:16px; margin-bottom:12px;">📚 学习资料（点击可阅读）：</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <a href="https://github.com/liuchenyu26131/changhong-class10-grade6/blob/main/%E5%85%AD%E5%B9%B4%E7%BA%A7%E4%B8%8A%E5%86%8C%E6%95%B0%E5%AD%A6%E5%8D%95%E5%85%83%E8%AF%BE%E8%AF%BE%E8%B4%B4.md" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#333;font-size:15px;border:1px solid #ddd;transition:all 0.2s;" onmouseover="this.style.borderColor='#9C27B0';this.style.boxShadow='0 2px 8px rgba(156,39,176,0.15)'" onmouseout="this.style.borderColor='#ddd';this.style.boxShadow='none'">📄 单元课课贴</a>
-        <a href="https://github.com/liuchenyu26131/changhong-class10-grade6/blob/main/%E5%85%AD%E5%B9%B4%E7%BA%A7%E4%B8%8A%E5%86%8C%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86%E4%B8%B2%E8%81%94%E6%8A%A5%E5%91%8A.md" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#333;font-size:15px;border:1px solid #ddd;transition:all 0.2s;" onmouseover="this.style.borderColor='#9C27B0';this.style.boxShadow='0 2px 8px rgba(156,39,176,0.15)'" onmouseout="this.style.borderColor='#ddd';this.style.boxShadow='none'">📘 知识串联报告</a>
-        <a href="https://github.com/liuchenyu26131/changhong-class10-grade6/blob/main/%E5%85%AD%E5%B9%B4%E7%BA%A7%E4%B8%8A%E5%86%8C%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86%E4%BD%93%E6%A3%80%E7%AB%99.md" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#333;font-size:15px;border:1px solid #ddd;transition:all 0.2s;" onmouseover="this.style.borderColor='#9C27B0';this.style.boxShadow='0 2px 8px rgba(156,39,176,0.15)'" onmouseout="this.style.borderColor='#ddd';this.style.boxShadow='none'">📋 知识体检站（MD）</a>
+        <a href="#" onclick="openReader('kebitie');return false;" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#333;font-size:15px;border:1px solid #ddd;transition:all 0.2s;" onmouseover="this.style.borderColor='#9C27B0';this.style.boxShadow='0 2px 8px rgba(156,39,176,0.15)'" onmouseout="this.style.borderColor='#ddd';this.style.boxShadow='none'">📄 单元课课贴</a>
+        <a href="#" onclick="openReader('chuanlian');return false;" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#333;font-size:15px;border:1px solid #ddd;transition:all 0.2s;" onmouseover="this.style.borderColor='#9C27B0';this.style.boxShadow='0 2px 8px rgba(156,39,176,0.15)'" onmouseout="this.style.borderColor='#ddd';this.style.boxShadow='none'">📘 知识串联报告</a>
+        <a href="#" onclick="openReader('tijian');return false;" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:#fff;border-radius:10px;text-decoration:none;color:#333;font-size:15px;border:1px solid #ddd;transition:all 0.2s;" onmouseover="this.style.borderColor='#9C27B0';this.style.boxShadow='0 2px 8px rgba(156,39,176,0.15)'" onmouseout="this.style.borderColor='#ddd';this.style.boxShadow='none'">📋 知识体检站（MD）</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 阅读器弹窗 -->
+  <div id="readerOverlay" class="hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;" onclick="closeReader(event)">
+    <div id="readerPanel" style="background:#fff;border-radius:16px;max-width:800px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,0.3);padding:0;position:relative;" onclick="event.stopPropagation()">
+      <div style="position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;z-index:10;border-radius:16px 16px 0 0;">
+        <span id="readerTitle" style="font-size:18px;font-weight:700;color:#333;">加载中...</span>
+        <button onclick="closeReader()" style="background:none;border:none;font-size:28px;cursor:pointer;color:#999;padding:0 4px;line-height:1;">×</button>
+      </div>
+      <div id="readerContent" style="padding:24px 28px;font-size:16px;line-height:2;color:#333;min-height:200px;">
+        <p style="color:#888;">正在加载内容...</p>
       </div>
     </div>
   </div>
@@ -624,6 +637,66 @@ function showResults() {
     item.innerHTML = '<span class="dot">' + (result === true ? '🟢' : result === false ? '🔴' : '⚪') + '</span><span>' + k.label + '</span>';
     mc.appendChild(item);
   });
+}
+
+// ============================================================
+// 资料阅读器（多源加载 MD 内容）
+// ============================================================
+var READER_FILES = {
+  kebitie:  { name: '单元课课贴',      urls: ['https://raw.githubusercontent.com/liuchenyu26131/changhong-class10-grade6/main/六年级上册数学单元课课贴.md'] },
+  chuanlian: { name: '知识串联报告',     urls: ['https://raw.githubusercontent.com/liuchenyu26131/changhong-class10-grade6/main/六年级上册数学知识串联报告.md'] },
+  tijian:   { name: '知识体检站（MD）', urls: ['https://raw.githubusercontent.com/liuchenyu26131/changhong-class10-grade6/main/六年级上册数学知识体检站.md'] }
+};
+
+function openReader(key) {
+  var file = READER_FILES[key];
+  if (!file) return;
+  document.getElementById('readerTitle').textContent = file.name;
+  document.getElementById('readerContent').innerHTML = '<p style="color:#888;">正在加载内容...</p>';
+  document.getElementById('readerOverlay').classList.remove('hidden');
+
+  function fetchMD(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    });
+  }
+
+  function tryFetch(index) {
+    if (index >= file.urls.length) {
+      document.getElementById('readerContent').innerHTML = '<p style="color:red;">⚠️ 内容加载失败，请检查网络后重试。</p>';
+      return;
+    }
+    fetchMD(file.urls[index])
+      .then(function(text) {
+        // 将 MD 转换为简单 HTML（支持标题、粗体、列表、代码、分隔线）
+        var html = text
+          .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/^### (.+)$/gm, '<h3 style="margin:20px 0 8px;font-size:18px;color:#5B7FFF;">$1</h3>')
+          .replace(/^## (.+)$/gm, '<h2 style="margin:24px 0 10px;font-size:22px;color:#333;border-bottom:2px solid #eee;padding-bottom:6px;">$1</h2>')
+          .replace(/^# (.+)$/gm, '<h1 style="margin:20px 0 12px;font-size:26px;">$1</h1>')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/^- (.+)$/gm, '<li style="margin:4px 0 4px 16px;">$1</li>')
+          .replace(/^> (.+)$/gm, '<blockquote style="border-left:4px solid #5B7FFF;padding:6px 14px;margin:10px 0;background:#F5F7FF;border-radius:0 8px 8px 0;">$1</blockquote>')
+          .replace(/`(.+?)`/g, '<code style="background:#F5F5F5;padding:2px 6px;border-radius:4px;font-size:14px;">$1</code>')
+          .replace(/^---$/gm, '<hr style="border:none;border-top:2px solid #eee;margin:20px 0;">')
+          .replace(/\n\n/g, '</p><p style="margin:10px 0;line-height:2;">')
+          .replace(/\n/g, '<br>');
+        html = '<p style="margin:10px 0;line-height:2;">' + html + '</p>';
+        document.getElementById('readerContent').innerHTML = html;
+      })
+      .catch(function(err) {
+        console.log('阅读器源 ' + index + ' 失败：' + err.message);
+        tryFetch(index + 1);
+      });
+  }
+
+  tryFetch(0);
+}
+
+function closeReader(e) {
+  if (e && e.target !== e.currentTarget && e.target !== document.getElementById('readerOverlay')) return;
+  document.getElementById('readerOverlay').classList.add('hidden');
 }
 
 // ============================================================
