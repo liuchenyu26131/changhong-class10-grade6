@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>资中县弘小学五年级十班 · 数学知识体检站</title>
+<style>
+  :root {
+    --primary: #5B7FFF;
+    --primary-light: #E8EDFF;
+    --success: #4CAF50;
+    --success-bg: #E8F5E9;
+    --error: #EF5350;
+    --error-bg: #FFEBEE;
+    --warning: #FFA726;
+    --bg: #FFFBF0;
+    --card: #FFFFFF;
+    --text: #333333;
+    --text-light: #888888;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  .hidden { display: none !important; }
+  .btn {
+    display: inline-block; padding: 12px 32px; border: none;
+    border-radius: 50px; font-size: 18px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; font-family: inherit;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-outline {
+    background: transparent; border: 2px solid var(--primary);
+    color: var(--primary); padding: 8px 20px; font-size: 15px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .text-center { text-align: center; }
+  .mt-12 { margin-top: 12px; }
+  .mt-20 { margin-top: 20px; }
+
+  /* 欢迎页 */
+  .class-badge {
+    text-align: center; padding: 8px 16px; margin-bottom: 16px;
+    font-size: 15px; color: #8D6E63; background: #EFEBE9;
+    border-radius: 50px; display: inline-block; width: auto;
+  }
+  #welcome .hero { text-align: center; padding: 30px 0 20px; }
+  #welcome .hero h1 {
+    font-size: 36px; margin-bottom: 8px;
+    background: linear-gradient(135deg, #5B7FFF, #FF6B9D);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  #welcome .hero .subtitle { font-size: 18px; color: var(--text-light); margin-top: 8px; }
+  #welcome .hero .emoji-big { font-size: 64px; display: block; margin-bottom: 12px; }
+  .feature-list { list-style: none; padding: 0; }
+  .feature-list li { padding: 10px 0; font-size: 16px; border-bottom: 1px solid #f0f0f0; }
+  .feature-list li:last-child { border-bottom: none; }
+
+  .rules-box {
+    background: #FFF8E1; border-left: 4px solid #FFA726;
+    padding: 16px 20px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 16px 0; font-size: 15px;
+  }
+
+  /* Loading */
+  #loading { text-align: center; padding: 100px 20px; }
+  #loading .spinner { font-size: 48px; display: block; margin-bottom: 20px; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.9); } }
+
+  /* 关卡标题 */
+  .level-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .level-header .level-icon { font-size: 40px; }
+  .level-header .level-info h2 { font-size: 24px; }
+  .level-header .level-info p { color: var(--text-light); font-size: 14px; }
+  .stars { color: #FFB300; font-size: 20px; letter-spacing: 2px; }
+  .progress-wrap { background: #eee; border-radius: 50px; height: 8px; margin: 16px 0; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--primary), #7C9AFF); transition: width 0.4s ease; width: 0%; }
+  .level-rule { background: var(--primary-light); padding: 12px 16px; border-radius: var(--radius-sm); font-size: 14px; color: var(--primary); margin-bottom: 20px; font-weight: 500; }
+
+  /* 题目卡片 */
+  .question-card { border: 2px solid #eee; border-radius: var(--radius); padding: 20px; margin-bottom: 16px; transition: all 0.3s; background: #fff; }
+  .question-card.submitted-correct { border-color: var(--success); background: var(--success-bg); }
+  .question-card.submitted-wrong { border-color: var(--error); background: var(--error-bg); }
+  .question-card .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .question-card .q-num { font-weight: 700; color: var(--primary); font-size: 14px; }
+  .question-card .q-status { font-size: 24px; }
+  .question-card .q-text { font-size: 16px; margin-bottom: 12px; line-height: 1.8; }
+  .question-card .q-text .math { font-weight: 600; color: #D32F2F; background: #FFF3E0; padding: 1px 6px; border-radius: 4px; font-size: 15px; }
+
+  /* 输入区域 */
+  .input-group { margin: 12px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .input-group label { font-size: 15px; font-weight: 500; color: #555; white-space: nowrap; }
+  .input-group input { padding: 10px 14px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; font-family: inherit; width: 180px; transition: border-color 0.3s; outline: none; }
+  .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+  .input-group input.correct { border-color: var(--success); background: #E8F5E9; }
+  .input-group input.wrong { border-color: var(--error); background: #FFEBEE; }
+  .input-group input:disabled { background: #f5f5f5; cursor: not-allowed; }
+
+  .btn-submit {
+    padding: 10px 28px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600;
+    cursor: pointer; background: var(--primary); color: #fff; transition: all 0.2s; font-family: inherit; margin-top: 4px;
+  }
+  .btn-submit:hover { background: #4A6FE0; }
+  .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+
+  .btn-retry {
+    background: var(--warning); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 20px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 12px;
+  }
+  .btn-retry:hover { background: #FB8C00; }
+
+  /* 反馈区域 */
+  .feedback-area { margin-top: 14px; padding: 16px; border-radius: var(--radius-sm); display: none; }
+  .feedback-area.show { display: block; }
+  .fb-correct { color: var(--success); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .fb-wrong { color: var(--error); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .ans-box { font-size: 16px; font-weight: 600; margin-bottom: 10px; color: #2E7D32; }
+  .explain-box { font-size: 14px; color: #555; padding: 10px 14px; background: #FFF; border-radius: 8px; line-height: 1.8; }
+  .review-link { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--primary); background: var(--primary-light); padding: 4px 12px; border-radius: 6px; }
+
+  /* 关卡完成 */
+  .level-done { text-align: center; padding: 30px 20px; }
+  .level-done .big-emoji { font-size: 64px; }
+  .level-done h3 { font-size: 24px; margin: 12px 0; }
+  .level-done p { color: var(--text-light); }
+
+  /* 知识地图 */
+  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 480px) { .map-grid { grid-template-columns: 1fr; } }
+  .map-item { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; background: #F5F5F5; }
+  .map-item.pass { background: var(--success-bg); }
+  .map-item.fail { background: var(--error-bg); }
+
+  .result-card { text-align: center; padding: 32px 20px; }
+  .result-card .big-emoji { font-size: 72px; }
+  .result-card .title { font-size: 28px; font-weight: 700; margin: 12px 0; }
+  .result-card .desc { color: var(--text-light); font-size: 16px; max-width: 400px; margin: 0 auto; }
+
+  .footer { text-align: center; color: var(--text-light); font-size: 13px; padding: 30px 0 10px; border-top: 1px solid #eee; margin-top: 30px; }
+  .footer .version { font-size: 12px; color: #bbb; margin-top: 4px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.4s ease; }
+
+  .reset-area { text-align: center; margin-top: 20px; }
+  .reset-area .btn-outline { border-color: #ccc; color: #999; }
+  .reset-area .btn-outline:hover { border-color: var(--error); color: var(--error); }
+
+  /* ===== 手机专用样式 ===== */
+  @media (max-width: 600px) {
+    .container { padding: 12px 10px 30px; }
+    .card { padding: 16px; }
+    .question-card { padding: 14px; }
+    .question-card .q-text { font-size: 15px; }
+
+    .input-group { flex-direction: column; align-items: stretch; gap: 4px; }
+    .input-group label { font-size: 14px; white-space: normal; }
+    .question-card .input-group input { width: 100% !important; font-size: 16px; padding: 12px 14px; }
+
+    .btn-submit { width: 100%; text-align: center; padding: 14px; font-size: 17px; }
+    .btn-retry { width: 100%; text-align: center; padding: 12px; font-size: 15px; }
+    .judge-btns .btn { padding: 12px; font-size: 14px; }
+    .btn-outline { padding: 10px 16px; font-size: 14px; }
+
+    #welcome .hero h1 { font-size: 28px; }
+    #welcome .hero .emoji-big { font-size: 48px; }
+    #welcome .hero .subtitle { font-size: 16px; }
+    .level-header .level-icon { font-size: 32px; }
+    .level-header .level-info h2 { font-size: 20px; }
+    .stars { font-size: 18px; }
+    .rules-box { font-size: 14px; padding: 12px 14px; }
+    .feature-list li { font-size: 14px; padding: 8px 0; }
+
+    .feedback-area .ans-box { font-size: 15px; }
+    .feedback-area .explain-box { font-size: 13px; padding: 8px 12px; }
+
+    .result-card .big-emoji { font-size: 56px; }
+    .result-card .title { font-size: 22px; }
+
+    .map-item { font-size: 13px; padding: 8px 12px; }
+    .map-grid { gap: 6px; }
+
+    .level-done .big-emoji { font-size: 48px; }
+    .level-done h3 { font-size: 20px; }
+    .btn { padding: 12px 24px; font-size: 16px; }
+
+    .class-badge { font-size: 13px; padding: 6px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+  <!-- Loading -->
+  <div id="loading">
+    <span class="spinner">📦</span>
+    <p style="font-size:18px;color:#888;">正在加载题目数据……</p>
+  </div>
+
+  <!-- 欢迎页 -->
+  <div id="welcome" class="hidden">
+    <div style="text-align:center;">
+      <span class="class-badge" id="welcomeBadge">🏫 资中县弘小学五年级十班</span>
+    </div>
+    <div class="hero fade-in">
+      <span class="emoji-big">🎮</span>
+      <h1>六年级上册数学</h1>
+      <p class="subtitle">🏥 知识体检站</p>
+    </div>
+    <div class="card">
+      <p style="font-size:16px; margin-bottom:16px;">📖 这是一份<strong>自己闯关</strong>的检测工具，就像玩游戏一样：</p>
+      <ul class="feature-list" id="levelSummary"></ul>
+      <div class="rules-box">
+        <strong>🎯 玩法：</strong><br>
+        ① 在草稿纸上算 → ② 在输入框里填答案 → ③ 点"提交"自动判断✅❌<br>
+        ④ 看解析弄懂 → ⑤ <strong>全部答对才能解锁下一关</strong> → ⑥ 通关点亮知识地图
+      </div>
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-primary" id="startBtn">🚀 开始冒险</button>
+      </div>
+    </div>
+    <div class="card" style="background:#FFF3E0;">
+      <p style="font-size:14px; color:#E65100;">
+        💡 <strong>给小朋友的话：</strong>做错了不是坏事，是在帮你找到"哪里还需要练"。暑假就是用来补漏洞的！
+      </p>
+    </div>
+  </div>
+
+  <!-- 关卡容器 -->
+  <div id="level-container" class="hidden">
+    <div style="text-align:center;">
+      <span class="class-badge">🏫 资中县弘小学五年级十班</span>
+    </div>
+    <div class="level-header fade-in">
+      <span class="level-icon" id="levelIcon">🏋️</span>
+      <div class="level-info">
+        <h2 id="levelTitle">项目一</h2>
+        <p id="levelDesc">基础体能</p>
+        <div class="stars" id="levelStars">★☆☆</div>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="level-rule" id="levelRule">⛔ 过关条件：全部答对才能进入下一关。</div>
+    <div id="questionsContainer"></div>
+    <div id="levelComplete" class="hidden">
+      <div class="card level-done fade-in">
+        <div class="big-emoji" id="completeEmoji">🎉</div>
+        <h3 id="completeTitle">太棒了！</h3>
+        <p id="completeDesc">你通过了基础体能测试！</p>
+        <button class="btn btn-primary mt-20" id="nextLevelBtn">👉 进入下一关</button>
+      </div>
+    </div>
+    <div class="reset-area">
+      <button class="btn btn-outline btn-sm" onclick="resetProgress()">🔄 重新开始</button>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="results" class="hidden">
+    <div class="result-card card fade-in">
+      <div class="big-emoji" id="resultEmoji">🏆</div>
+      <div class="title" id="resultTitle">数学小达人</div>
+      <div class="desc" id="resultDesc">你已经掌握了六年级上册的所有核心知识！</div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:16px;">📊 你的知识地图</h3>
+      <div class="map-grid" id="knowledgeMap"></div>
+    </div>
+    <div class="card" id="adviceCard" style="background:#E3F2FD;">
+      <h4 style="margin-bottom:8px;">🎯 接下来做什么？</h4>
+      <p style="font-size:15px;" id="adviceText"></p>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn btn-outline" onclick="resetProgress()">🔄 重新挑战</button>
+    </div>
+    <div class="footer">
+      <span id="footerTitle">知识体检站 · 数据由 data/questions.json 提供</span>
+      <div class="version" id="dataVersion"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// 全局
+// ============================================================
+var LEVELS = [];
+var KNOWLEDGE_MAP = [];
+var currentLevel = 0;
+
+// ============================================================
+// 状态管理
+// ============================================================
+function getState() {
+  try {
+    var raw = localStorage.getItem('math_health_state');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { results: {}, userAnswers: {} };
+}
+function saveState(s) { localStorage.setItem('math_health_state', JSON.stringify(s)); }
+function getQR(qid) { return getState().results[qid]; }
+function setQR(qid, val) { var s = getState(); s.results[qid] = val; saveState(s); }
+function getLevelResult(idx) {
+  var lv = LEVELS[idx];
+  return lv && lv.questions.every(function(q) { return getQR(q.id) === true; });
+}
+function isLevelUnlocked(idx) {
+  if (idx === 0) return true;
+  return getLevelResult(idx - 1);
+}
+
+function normalize(s) { return s.trim().replace(/\s+/g, ''); }
+function matches(inputVal, accepted) {
+  var v = normalize(inputVal);
+  return accepted.some(function(a) { return normalize(a) === v; });
+}
+
+// ============================================================
+// 数据加载
+// ============================================================
+function loadData() {
+  var loadingEl = document.getElementById('loading');
+  fetch('data/questions.json', { cache: 'no-cache' })
+    .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(data) {
+      LEVELS = data.levels;
+      KNOWLEDGE_MAP = data.knowledgeMap;
+      var ve = document.getElementById('dataVersion');
+      if (ve) ve.textContent = 'v' + (data.meta && data.meta.version || '1.0') + ' · 共 ' + LEVELS.flatMap(function(l) { return l.questions; }).length + ' 题';
+      var ls = document.getElementById('levelSummary');
+      if (ls) ls.innerHTML = LEVELS.map(function(l) {
+        return '<li>' + l.icon + ' <strong>' + l.name + '</strong> ' + l.stars + ' —— ' + l.desc + '</li>';
+      }).join('');
+      loadingEl.classList.add('hidden');
+      document.getElementById('welcome').classList.remove('hidden');
+      var state = getState();
+      var hasProgress = Object.keys(state.results).length > 0;
+      document.getElementById('startBtn').textContent = hasProgress ? '🚀 继续闯关' : '🚀 开始冒险';
+    })
+    .catch(function(err) {
+      loadingEl.innerHTML = '<div style="text-align:center;padding:60px 20px;"><span style="font-size:64px;">⚠️</span><h2 style="margin:20px 0;">数据加载失败</h2><p style="color:#888;">无法加载 data/questions.json</p><p style="color:#888;font-size:14px;">' + err.message + '</p><button class="btn btn-primary mt-20" onclick="location.reload()">🔄 重试</button></div>';
+    });
+}
+document.addEventListener('DOMContentLoaded', loadData);
+
+// ============================================================
+// 渲染关卡
+// ============================================================
+function renderLevel(idx) {
+  var lv = LEVELS[idx];
+  if (!lv) return;
+  document.getElementById('levelIcon').textContent = lv.icon;
+  document.getElementById('levelTitle').textContent = lv.name;
+  document.getElementById('levelDesc').textContent = lv.desc;
+  document.getElementById('levelStars').textContent = lv.stars;
+
+  var unlocked = isLevelUnlocked(idx);
+  var rule = document.getElementById('levelRule');
+  if (!unlocked) {
+    rule.textContent = '🔒 需要先完成前一关并全部答对才能解锁！';
+    rule.style.background = '#FFF3E0';
+    rule.style.color = '#E65100';
+  } else {
+    rule.textContent = '⛔ 过关条件：全部答对才能进入下一关。';
+    rule.style.background = 'var(--primary-light)';
+    rule.style.color = 'var(--primary)';
+  }
+
+  var container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+
+  lv.questions.forEach(function(q) {
+    var existing = getQR(q.id);
+    var state = getState();
+    var savedAnswers = state.userAnswers && state.userAnswers[q.id] || [];
+
+    var card = document.createElement('div');
+    card.className = 'question-card';
+    if (existing === true) card.classList.add('submitted-correct');
+    else if (existing === false) card.classList.add('submitted-wrong');
+    card.id = 'card-' + q.id;
+
+    var statusIcon = existing === true ? '✅' : existing === false ? '❌' : '';
+
+    // 构建输入框
+    var inputsHtml = '';
+    q.inputs.forEach(function(inp, i) {
+      var val = savedAnswers[i] || '';
+      var disabled = existing !== undefined ? 'disabled' : '';
+      var cls = '';
+      if (existing === true) cls = 'correct';
+      else if (existing === false) cls = 'wrong';
+      if (existing === undefined) {
+        inputsHtml += '<div class="input-group"><label>' + inp.label + '</label><input type="text" id="input-' + q.id + '-' + i + '" class="input-field" placeholder="填答案" autocomplete="off"></div>';
+      } else {
+        inputsHtml += '<div class="input-group"><label>' + inp.label + '</label><input type="text" id="input-' + q.id + '-' + i + '" class="input-field ' + cls + '" value="' + val.replace(/"/g, '&quot;') + '" disabled></div>';
+      }
+    });
+
+    var submitDisabled = existing !== undefined ? 'disabled' : '';
+    var submitLabel = existing !== undefined ? '已提交' : '提交答案';
+    var retryBtnHtml = existing === false ? '<button class="btn-retry" onclick="retryQuestion(\'' + q.id + '\')">✏️ 重新作答</button>' : '';
+
+    card.innerHTML =
+      '<div class="q-header"><span class="q-num">第 ' + q.num + ' 题</span><span class="q-status">' + statusIcon + '</span></div>' +
+      '<div class="q-text">' + q.text + '</div>' +
+      inputsHtml +
+      '<button class="btn-submit" id="submit-' + q.id + '" onclick="submitAnswer(\'' + q.id + '\')" ' + submitDisabled + '>' + submitLabel + '</button>' +
+      '<div class="feedback-area ' + (existing !== undefined ? 'show' : '') + '" id="feedback-' + q.id + '">' +
+        (existing === true ? '<div class="fb-correct">回答正确！</div>' : '') +
+        (existing === false ? '<div class="fb-wrong">回答错误</div>' : '') +
+        '<div class="ans-box">正确答案：' + q.displayAnswer + '</div>' +
+        '<div class="explain-box"><strong>五年级也能懂：</strong><br>' + q.explain.replace(/\n/g, '<br>') + '<div class="review-link">' + q.review + '</div></div>' +
+        retryBtnHtml +
+      '</div>';
+
+    container.appendChild(card);
+  });
+
+  updateProgress(idx);
+
+  var allOk = getLevelResult(idx);
+  var cd = document.getElementById('levelComplete');
+  if (allOk) {
+    cd.classList.remove('hidden');
+    document.getElementById('completeEmoji').textContent = lv.passEmoji;
+    document.getElementById('completeTitle').textContent = lv.passTitle;
+    document.getElementById('completeDesc').textContent = lv.passDesc;
+    var nb = document.getElementById('nextLevelBtn');
+    nb.textContent = idx < LEVELS.length - 1 ? '👉 进入下一关' : '查看知识地图';
+  } else {
+    cd.classList.add('hidden');
+  }
+}
+
+function updateProgress(idx) {
+  var lv = LEVELS[idx];
+  if (!lv) return;
+  var done = lv.questions.filter(function(q) { return getQR(q.id) !== undefined; }).length;
+  document.getElementById('progressBar').style.width = Math.round((done / lv.questions.length) * 100) + '%';
+}
+
+// ============================================================
+// 提交 & 重试
+// ============================================================
+function submitAnswer(qid) {
+  var q = null;
+  for (var li = 0; li < LEVELS.length; li++) {
+    var found = LEVELS[li].questions.find(function(x) { return x.id === qid; });
+    if (found) { q = found; break; }
+  }
+  if (!q) return;
+
+  var allCorrect = true;
+  var userAnswers = [];
+  q.inputs.forEach(function(inp, i) {
+    var el = document.getElementById('input-' + qid + '-' + i);
+    if (!el) { allCorrect = false; return; }
+    var val = el.value.trim();
+    userAnswers.push(val);
+    if (!matches(val, inp.answers)) allCorrect = false;
+  });
+
+  var s = getState();
+  if (!s.userAnswers) s.userAnswers = {};
+  s.userAnswers[qid] = userAnswers;
+  saveState(s);
+
+  setQR(qid, allCorrect);
+  renderLevel(currentLevel);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function retryQuestion(qid) {
+  var s = getState();
+  delete s.results[qid];
+  delete s.userAnswers[qid];
+  saveState(s);
+  renderLevel(currentLevel);
+}
+
+// ============================================================
+// 导航
+// ============================================================
+document.getElementById('startBtn').addEventListener('click', function() {
+  var state = getState();
+  var hasProgress = Object.keys(state.results).length > 0;
+  if (hasProgress) {
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (!getLevelResult(i)) {
+        currentLevel = i;
+        showScreen('level-container');
+        renderLevel(i);
+        return;
+      }
+    }
+    showResults();
+  } else {
+    currentLevel = 0;
+    showScreen('level-container');
+    renderLevel(0);
+  }
+});
+
+document.getElementById('nextLevelBtn').addEventListener('click', function() {
+  if (currentLevel < LEVELS.length - 1) {
+    currentLevel++;
+    renderLevel(currentLevel);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    showResults();
+  }
+});
+
+function showScreen(id) {
+  var screens = ['welcome', 'level-container', 'results'];
+  screens.forEach(function(s) {
+    var el = document.getElementById(s);
+    if (el) el.classList.add('hidden');
+  });
+  var target = document.getElementById(id);
+  if (target) {
+    target.classList.remove('hidden');
+    target.classList.add('fade-in');
+  }
+}
+
+// ============================================================
+// 结果页
+// ============================================================
+function showResults() {
+  showScreen('results');
+  var allResults = getState().results;
+  var l1Ok = getLevelResult(0);
+  var l2Ok = LEVELS.length > 1 ? getLevelResult(1) : false;
+  var l3Ok = LEVELS.length > 2 ? getLevelResult(2) : false;
+
+  var emoji, title, desc, advice;
+  if (l1Ok && l2Ok && l3Ok) {
+    emoji = '🏆'; title = '数学小达人';
+    desc = '你已经掌握了六年级上册的所有核心知识！可以去挑战更难的题目了！';
+    advice = '你已经为六年级做好了准备！去超市算算折扣，量量家里的圆形物品练练手，让数学融入生活吧！';
+  } else if (l1Ok && l2Ok && !l3Ok) {
+    emoji = '🎯'; title = '进阶勇士';
+    desc = '基础很扎实，但综合运用还需练练。按照复习指引补完漏洞，再回来挑战项目三！';
+    advice = '项目三的错题对应的知识点还需要再看一遍。翻回报告复习后，重新来做项目三的题目。';
+  } else if (l1Ok && !l2Ok) {
+    emoji = '🛡️'; title = '基础战士';
+    desc = '基本功过关！但进阶题目还需要练。别着急，先去复习对应的知识点。';
+    advice = '先把项目二里做错的题对应的知识点复习好，掌握了再来挑战！';
+  } else {
+    emoji = '🐣'; title = '新手冒险家';
+    desc = '别灰心！先把项目一里做错的题知识点复习好，打好地基才能建高楼。';
+    advice = '建议回到【知识串联报告】，重新学习第一单元和第五单元的基础内容。';
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultDesc').textContent = desc;
+  document.getElementById('adviceText').textContent = advice;
+
+  var mc = document.getElementById('knowledgeMap');
+  mc.innerHTML = '';
+  KNOWLEDGE_MAP.forEach(function(k) {
+    var result = allResults[k.question];
+    var item = document.createElement('div');
+    item.className = 'map-item' + (result === true ? ' pass' : result === false ? ' fail' : '');
+    item.innerHTML = '<span class="dot">' + (result === true ? '🟢' : result === false ? '🔴' : '⚪') + '</span><span>' + k.label + '</span>';
+    mc.appendChild(item);
+  });
+}
+
+// ============================================================
+// 重置
+// ============================================================
+function resetProgress() {
+  if (confirm('确定要重新开始吗？所有进度会被清除。')) {
+    localStorage.removeItem('math_health_state');
+    currentLevel = 0;
+    showScreen('welcome');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('startBtn').textContent = '🚀 开始冒险';
+  }
+}
+</script>
+</body>
+</html>
