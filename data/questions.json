@@ -142,7 +142,7 @@
         },
         {
           "id": "q12", "num": 12,
-          "text": "观察图形规律：第1个图有 1 个小正方形，第2个图有 4 个，第3个图有 9 个。<br>照这样的规律，<strong>第 5 个图形</strong>有几个小正方形？",
+          "text": "观察图形规律：<br><div style=\"background:#F5F5F5;padding:12px;border-radius:8px;text-align:center;font-size:22px;line-height:1.6;margin:8px 0;letter-spacing:4px;\"><div><strong>第1个</strong><br>■</div><hr style=\"border:none;border-top:1px dashed #ddd;margin:8px 0;\"><div><strong>第2个</strong><br>■ ■<br>■ ■</div><hr style=\"border:none;border-top:1px dashed #ddd;margin:8px 0;\"><div><strong>第3个</strong><br>■ ■ ■<br>■ ■ ■<br>■ ■ ■</div></div><br>第1个图有 1 个小正方形，第2个图有 4 个，第3个图有 9 个。<br>照这样的规律，<strong>第 5 个图形</strong>有几个小正方形？",
           "inputs": [
             { "label": "第5个（个）", "answers": ["25", "25个"] }
           ],
